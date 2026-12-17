@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{% if register %}Criar conta{% else %}Entrar{% endif %} | Ferrum Wallet{% endblock %}
+{% block content %}
+<main class="auth-shell">
+  <section class="auth-art">
+    <div class="brand"><span class="mark">F</span> Ferrum Wallet</div>
+    <h1>Seus investimentos, em uma só carteira.</h1>
+    <p>Organize seus ativos, acompanhe posições e visualize a distribuição do seu patrimônio.</p>
+    <div class="sample-card" aria-label="Exemplo ilustrativo">
+      <span class="small">Exemplo de patrimônio</span>
+      <strong>R$ 12.450,00</strong>
+      <progress value="72" max="100" aria-label="Distribuição ilustrativa"></progress>
+      <span class="small">Ambiente de demonstração · valores fictícios</span>
+    </div>
+  </section>
+  <section class="card auth-form">
+    {% if register %}
+    <h2>Crie sua conta</h2>
+    <p class="muted">Cadastre-se para começar a organizar a carteira.</p>
+    {% else %}
+    <h2>Acesse sua carteira</h2>
+    <p class="muted">Entre com seu usuário e senha.</p>
+    {% endif %}
+    {% if error.is_empty() %}{% else %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+    <form class="form" action="{% if register %}/register{% else %}/login{% endif %}" method="post">
+      <label>Usuário<input name="username" autocomplete="username" minlength="3" maxlength="50" required placeholder="Seu usuário"></label>
+      <label>Senha<input type="password" name="password" autocomplete="{% if register %}new-password{% else %}current-password{% endif %}" {% if register %}minlength="8"{% endif %} maxlength="128" required placeholder="Sua senha"></label>
+      <button class="btn" type="submit">{% if register %}Criar conta{% else %}Entrar{% endif %}</button>
+    </form>
+    <div class="footer-link small">{% if register %}Já tem uma conta? <a href="/login">Entrar</a>{% else %}Ainda não tem conta? <a href="/register">Cadastre-se</a>{% endif %}</div>
+  </section>
+</main>
+{% endblock %}

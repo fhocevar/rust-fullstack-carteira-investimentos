@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Minha carteira | Ferrum Wallet{% endblock %}
+{% block content %}
+<header class="header"><div class="header-inner">
+  <a class="brand" href="/"><span class="mark">F</span> Ferrum Wallet</a>
+  <div class="account"><span class="small">{{ username }}</span><form action="/logout" method="post"><button class="btn secondary compact" type="submit">Sair</button></form></div>
+</div></header>
+<main class="shell">
+  <div class="page-intro"><div><h1>Minha carteira</h1><p>Acompanhe suas posições e o valor estimado dos investimentos.</p></div></div>
+  {% if error.is_empty() %}{% else %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+  <section class="metrics" aria-label="Resumo">
+    <article class="card metric primary"><span class="small">Patrimônio estimado</span><strong>{{ summary.total }}</strong></article>
+    <article class="card metric"><span class="small">Ativos na carteira</span><strong>{{ summary.positions_count }}</strong></article>
+    <article class="card metric"><span class="small">Unidades totais</span><strong>{{ summary.total_units }}</strong></article>
+  </section>
+  <div class="columns">
+    <section class="card">
+      <div class="section-head"><h2>Minhas posições</h2><span class="small">Quantidade editável</span></div>
+      {% if summary.positions.is_empty() %}
+      <p class="empty">Sua carteira está vazia. Selecione um ativo no formulário para adicionar sua primeira posição.</p>
+      {% else %}
+      <div class="table-wrap">
+        <table><thead><tr><th>Ativo</th><th class="number">Preço unit.</th><th class="number">Total</th><th class="number">Qtd. / ações</th></tr></thead><tbody>
+          {% for item in summary.positions %}
+          <tr>
+            <td><span class="asset-label">{{ item.name }}</span></td><td class="number">{{ item.unit_price }}</td><td class="number">{{ item.total }}</td>
+            <td><div class="actions">
+              <form action="/portfolio/save" method="post"><input type="hidden" name="asset_id" value="{{ item.asset_id }}"><input aria-label="Quantidade de {{ item.name }}" type="number" name="quantity" min="1" max="1000000" value="{{ item.quantity }}" required><button class="btn secondary compact" type="submit">Salvar</button></form>
+              <form action="/portfolio/remove" method="post"><input type="hidden" name="asset_id" value="{{ item.asset_id }}"><button class="btn danger compact" type="submit" aria-label="Remover {{ item.name }}">Remover</button></form>
+            </div></td>
+          </tr>
+          {% endfor %}
+        </tbody></table>
+      </div>
+      {% endif %}
+    </section>
+    <aside class="sidebar">
+      <section class="card">
+        <h2>Adicionar posição</h2>
+        <p class="side-note">A quantidade informada substitui a posição existente para o mesmo ativo.</p>
+        {% if assets.is_empty() %}
+          <p class="empty">O catálogo está vazio. Habilite SEED_DEMO ou cadastre ativos pela API administrativa.</p>
+        {% else %}
+        <form class="form" action="/portfolio/save" method="post">
+          <label>Ativo<select name="asset_id" required><option value="" disabled selected>Selecione um ativo</option>{% for asset in assets %}<option value="{{ asset.id }}">{{ asset.name }}</option>{% endfor %}</select></label>
+          <label>Quantidade<input name="quantity" type="number" min="1" max="1000000" placeholder="Ex.: 10" required></label>
+          <button class="btn" type="submit">Salvar posição</button>
+        </form>
+        {% endif %}
+      </section>
+      <section class="card">
+        <div class="section-head"><h2>Distribuição</h2></div>
+        {% if summary.positions.is_empty() %}<p class="small">A distribuição será calculada ao adicionar posições.</p>{% else %}
+        <div class="allocation">
+          {% for item in summary.positions %}
+          <div class="allocation-line"><div class="allocation-label"><span>{{ item.name }}</span><span class="muted">{{ item.allocation_percent }}%</span></div><progress max="100" value="{{ item.allocation_percent }}" aria-label="Participação de {{ item.name }}"></progress></div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+  <p class="footer">Carteira acadêmica · preços cadastrados manualmente ou fictícios · sem cotação em tempo real.</p>
+</main>
+{% endblock %}
